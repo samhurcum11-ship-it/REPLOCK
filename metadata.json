@@ -1,0 +1,6 @@
+{
+  "name": "RepLock",
+  "description": "Earn screen time by doing push-ups. Native Android Kotlin and Jetpack Compose source code with a live interactive preview.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

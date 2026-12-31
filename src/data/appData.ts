@@ -127,8 +127,8 @@ export const DEFAULT_LOCKED_PACKAGES: string[] = [
 ];
 
 export const GUIDE_IMAGES = {
-  bottom: '/src/assets/images/pushup_side_guide_1798672852079.jpg',
-  top: '/src/assets/images/pushup_top_position_1798672850905.jpg',
+  bottom: `${import.meta.env.BASE_URL}src/assets/images/pushup_side_guide_1798672852079.jpg`,
+  top: `${import.meta.env.BASE_URL}src/assets/images/pushup_top_position_1798672850905.jpg`,
 };
 
 export function formatMinutesClock(totalSeconds: number): string {

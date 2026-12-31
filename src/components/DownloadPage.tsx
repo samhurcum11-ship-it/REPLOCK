@@ -205,7 +205,7 @@ export function DownloadPage({
     <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-between bg-white px-6 pb-8 pt-8 pt-safe pb-safe">
       <div>
         <div className="flex items-center gap-2.5">
-          <img src="/icon.svg" alt="RepLock icon" className="h-9 w-9 rounded-xl" />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="RepLock icon" className="h-9 w-9 rounded-xl" />
           <span className="text-[19px] font-bold tracking-tight text-[#111318]">RepLock</span>
         </div>
 

@@ -33,47 +33,6 @@ export const LEVELS: Level[] = [
   { id: 'bronze', rank: 10, name: 'Bronze', minutesPerRep: 10, swatch: '#78350F', surface: '#FFFBEB', text: '#78350F' },
 ];
 
-export type PermissionId = 'camera' | 'usage' | 'overlay' | 'notifications';
-
-export interface PermissionStep {
-  id: PermissionId;
-  title: string;
-  reason: string;
-  buttonLabel: string;
-  androidSetting: string;
-}
-
-export const PERMISSION_STEPS: PermissionStep[] = [
-  {
-    id: 'camera',
-    title: 'Camera',
-    reason: 'Counts your push-ups on your phone. Video is never saved or sent.',
-    buttonLabel: 'Allow camera',
-    androidSetting: 'Runtime camera dialog',
-  },
-  {
-    id: 'usage',
-    title: 'Usage Access',
-    reason: 'Checks which app is open so time only runs on chosen apps.',
-    buttonLabel: 'Open Usage Access',
-    androidSetting: 'Settings.ACTION_USAGE_ACCESS_SETTINGS',
-  },
-  {
-    id: 'overlay',
-    title: 'Display Over Other Apps',
-    reason: 'Shows the lock screen when your time reaches zero.',
-    buttonLabel: 'Open Display Over Apps',
-    androidSetting: 'Settings.ACTION_MANAGE_OVERLAY_PERMISSION',
-  },
-  {
-    id: 'notifications',
-    title: 'Notifications',
-    reason: 'Keeps the timer running and warns you when 1 minute is left.',
-    buttonLabel: 'Allow notifications',
-    androidSetting: 'POST_NOTIFICATIONS permission',
-  },
-];
-
 export type AppIconKey =
   | 'video'
   | 'camera'
@@ -88,10 +47,13 @@ export type AppIconKey =
   | 'hash'
   | 'mail'
   | 'shopping'
-  | 'newspaper';
+  | 'newspaper'
+  | 'sparkles'
+  | 'radio'
+  | 'app';
 
-export interface InstalledApp {
-  packageName: string;
+export interface AppEntry {
+  id: string;
   name: string;
   icon: AppIconKey;
   color: string;
@@ -100,31 +62,33 @@ export interface InstalledApp {
   protectedReason?: string;
 }
 
-export const INSTALLED_APPS: InstalledApp[] = [
-  { packageName: 'com.google.android.youtube', name: 'YouTube', icon: 'video', color: '#DC2626', bg: '#FEE2E2', protected: false },
-  { packageName: 'com.instagram.android', name: 'Instagram', icon: 'camera', color: '#C026D3', bg: '#FAE8FF', protected: false },
-  { packageName: 'com.zhiliaoapp.musically', name: 'TikTok', icon: 'tv', color: '#111827', bg: '#E5E7EB', protected: false },
-  { packageName: 'com.reddit.frontpage', name: 'Reddit', icon: 'hash', color: '#EA580C', bg: '#FFEDD5', protected: false },
-  { packageName: 'com.android.chrome', name: 'Chrome', icon: 'globe', color: '#2563EB', bg: '#DBEAFE', protected: false },
-  { packageName: 'com.netflix.mediaclient', name: 'Netflix', icon: 'tv', color: '#B91C1C', bg: '#FEE2E2', protected: false },
-  { packageName: 'com.spotify.music', name: 'Spotify', icon: 'music', color: '#15803D', bg: '#DCFCE7', protected: false },
-  { packageName: 'com.supercell.clashroyale', name: 'Games Hub', icon: 'gamepad', color: '#7C3AED', bg: '#EDE9FE', protected: false },
-  { packageName: 'com.amazon.mShop', name: 'Shopping', icon: 'shopping', color: '#B45309', bg: '#FEF3C7', protected: false },
-  { packageName: 'com.google.android.news', name: 'News', icon: 'newspaper', color: '#0369A1', bg: '#E0F2FE', protected: false },
-  { packageName: 'com.google.android.gm', name: 'Email', icon: 'mail', color: '#DC2626', bg: '#FEF2F2', protected: false },
-  // Always protected apps
-  { packageName: 'com.google.android.dialer', name: 'Phone', icon: 'phone', color: '#0E7C66', bg: '#ECFDF5', protected: true, protectedReason: 'Always unlocked' },
-  { packageName: 'com.google.android.apps.messaging', name: 'Messages', icon: 'message', color: '#2563EB', bg: '#EFF6FF', protected: true, protectedReason: 'Always unlocked' },
-  { packageName: 'com.android.settings', name: 'Settings', icon: 'settings', color: '#475569', bg: '#F1F5F9', protected: true, protectedReason: 'Always unlocked' },
-  { packageName: 'app.replock.android', name: 'RepLock', icon: 'shield', color: '#111318', bg: '#E2E6EC', protected: true, protectedReason: 'This app' },
+export const STARTER_APPS: AppEntry[] = [
+  { id: 'tiktok', name: 'TikTok', icon: 'tv', color: '#111827', bg: '#E5E7EB', protected: false },
+  { id: 'instagram', name: 'Instagram', icon: 'camera', color: '#C026D3', bg: '#FAE8FF', protected: false },
+  { id: 'youtube', name: 'YouTube', icon: 'video', color: '#DC2626', bg: '#FEE2E2', protected: false },
+  { id: 'snapchat', name: 'Snapchat', icon: 'sparkles', color: '#A16207', bg: '#FEF9C3', protected: false },
+  { id: 'reddit', name: 'Reddit', icon: 'hash', color: '#EA580C', bg: '#FFEDD5', protected: false },
+  { id: 'x', name: 'X', icon: 'hash', color: '#111827', bg: '#E5E7EB', protected: false },
+  { id: 'facebook', name: 'Facebook', icon: 'globe', color: '#1D4ED8', bg: '#DBEAFE', protected: false },
+  { id: 'discord', name: 'Discord', icon: 'radio', color: '#4338CA', bg: '#E0E7FF', protected: false },
+  { id: 'twitch', name: 'Twitch', icon: 'tv', color: '#7C3AED', bg: '#EDE9FE', protected: false },
+  { id: 'netflix', name: 'Netflix', icon: 'tv', color: '#B91C1C', bg: '#FEE2E2', protected: false },
+  { id: 'games', name: 'Games', icon: 'gamepad', color: '#7C3AED', bg: '#EDE9FE', protected: false },
+  { id: 'chrome', name: 'Chrome', icon: 'globe', color: '#2563EB', bg: '#DBEAFE', protected: false },
+  { id: 'spotify', name: 'Spotify', icon: 'music', color: '#15803D', bg: '#DCFCE7', protected: false },
+  { id: 'shopping', name: 'Shopping', icon: 'shopping', color: '#B45309', bg: '#FEF3C7', protected: false },
+  { id: 'news', name: 'News', icon: 'newspaper', color: '#0369A1', bg: '#E0F2FE', protected: false },
+  { id: 'email', name: 'Email', icon: 'mail', color: '#DC2626', bg: '#FEF2F2', protected: false },
+  // Always allowed system apps
+  { id: 'phone', name: 'Phone', icon: 'phone', color: '#0E7C66', bg: '#ECFDF5', protected: true, protectedReason: 'Always allowed' },
+  { id: 'messages', name: 'Messages', icon: 'message', color: '#2563EB', bg: '#EFF6FF', protected: true, protectedReason: 'Always allowed' },
+  { id: 'settings', name: 'Settings', icon: 'settings', color: '#475569', bg: '#F1F5F9', protected: true, protectedReason: 'Always allowed' },
+  { id: 'replock', name: 'RepLock', icon: 'shield', color: '#111318', bg: '#E2E6EC', protected: true, protectedReason: 'This app' },
 ];
 
-export const DEFAULT_LOCKED_PACKAGES: string[] = [
-  'com.google.android.youtube',
-  'com.instagram.android',
-  'com.zhiliaoapp.musically',
-  'com.reddit.frontpage',
-];
+export const DEFAULT_LIMITED_APP_IDS: string[] = ['tiktok', 'instagram', 'youtube'];
+
+export const PROTECTED_APP_NAMES = new Set(['phone', 'messages', 'settings', 'replock']);
 
 export const GUIDE_IMAGES = {
   bottom: `${import.meta.env.BASE_URL}src/assets/images/pushup_side_guide_1798672852079.jpg`,
@@ -140,10 +104,4 @@ export function formatMinutesClock(totalSeconds: number): string {
     return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
   return `${mins}:${String(secs).padStart(2, '0')}`;
-}
-
-export function formatMinutesShort(totalSeconds: number): string {
-  const mins = Math.floor(Math.max(0, totalSeconds) / 60);
-  if (mins === 1) return '1 min';
-  return `${mins} min`;
 }

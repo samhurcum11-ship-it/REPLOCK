@@ -12,6 +12,7 @@ interface UseScreenTimeScreenProps {
   savedSeconds: number;
   activeTimer: ActiveTimer | null;
   timesUp: boolean;
+  limitedAppNames: string[];
   onStart: () => void;
   onStop: () => void;
   onDismissTimesUp: () => void;
@@ -29,6 +30,7 @@ export function UseScreenTimeScreen({
   savedSeconds,
   activeTimer,
   timesUp,
+  limitedAppNames,
   onStart,
   onStop,
   onDismissTimesUp,
@@ -90,6 +92,13 @@ export function UseScreenTimeScreen({
     );
   }
 
+  const appsSummary =
+    limitedAppNames.length === 0
+      ? null
+      : limitedAppNames.length <= 3
+        ? limitedAppNames.join(', ')
+        : `${limitedAppNames.slice(0, 3).join(', ')} + ${limitedAppNames.length - 3}`;
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-between bg-white px-6 pb-10 pt-5 pt-safe pb-safe">
       <div>
@@ -118,6 +127,11 @@ export function UseScreenTimeScreen({
         <p className="mt-3 text-[16px] font-medium text-[#5A6270]">
           {running ? 'Running. Safe to switch apps.' : 'Unused time stays saved.'}
         </p>
+        {appsSummary && (
+          <p className="mt-2 max-w-[280px] text-[13px] text-[#6B7280]">
+            For {appsSummary}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-3">

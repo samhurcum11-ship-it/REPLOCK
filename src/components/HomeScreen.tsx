@@ -4,22 +4,26 @@ import { formatMinutesClock, type Level } from '../data/appData';
 interface HomeScreenProps {
   secondsLeft: number;
   level: Level;
+  limitedAppCount: number;
   timerRunning: boolean;
   onChangeLevel: () => void;
   onDoPushUps: () => void;
   onUseScreenTime: () => void;
+  onChooseApps: () => void;
 }
 
 export function HomeScreen({
   secondsLeft,
   level,
+  limitedAppCount,
   timerRunning,
   onChangeLevel,
   onDoPushUps,
   onUseScreenTime,
+  onChooseApps,
 }: HomeScreenProps) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-between bg-white px-6 pb-10 pt-8 pt-safe pb-safe">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-between bg-white px-6 pb-8 pt-8 pt-safe pb-safe">
       <div className="flex items-center justify-center">
         <button
           type="button"
@@ -60,6 +64,16 @@ export function HomeScreen({
           className="h-16 w-full rounded-2xl border border-[#D4DAE3] bg-white text-[19px] font-semibold text-[#111318] transition-colors hover:bg-[#F4F6F8] active:scale-[0.98]"
         >
           {timerRunning ? 'Open timer' : 'Use screen time'}
+        </button>
+        <button
+          type="button"
+          onClick={onChooseApps}
+          className="inline-flex h-12 w-full items-center justify-center gap-1 rounded-xl text-[15px] font-semibold text-[#5A6270] transition-colors hover:bg-[#F4F6F8] hover:text-[#111318]"
+        >
+          <span>
+            Choose apps ({limitedAppCount})
+          </span>
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>

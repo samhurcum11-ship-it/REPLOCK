@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LEVELS, type LevelId } from './data/appData';
+import {
+  DEFAULT_LIMITED_APP_IDS,
+  LEVELS,
+  STARTER_APPS,
+  type LevelId,
+} from './data/appData';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { playTimesUpSound } from './utils/audio';
 import { DownloadPage } from './components/DownloadPage';
@@ -7,8 +12,9 @@ import { HomeScreen } from './components/HomeScreen';
 import { LevelsScreen } from './components/LevelsScreen';
 import { DoPushUpsScreen } from './components/DoPushUpsScreen';
 import { UseScreenTimeScreen, type ActiveTimer } from './components/UseScreenTimeScreen';
+import { ChooseAppsScreen, type CustomApp } from './components/ChooseAppsScreen';
 
-type AppScreen = 'home' | 'levels' | 'pushups' | 'timer';
+type AppScreen = 'home' | 'levels' | 'pushups' | 'timer' | 'apps';
 
 const STORAGE_KEY = 'replock_pwa_v1';
 
@@ -16,13 +22,19 @@ interface PersistedState {
   secondsLeft: number;
   levelId: LevelId;
   activeTimer: ActiveTimer | null;
+  limitedAppIds: string[];
+  customApps: CustomApp[];
 }
 
 const DEFAULT_STATE: PersistedState = {
   secondsLeft: 0,
   levelId: 'sapphire', // 5 minutes per push-up
   activeTimer: null,
+  limitedAppIds: DEFAULT_LIMITED_APP_IDS,
+  customApps: [],
 };
+
+const PROTECTED_IDS = new Set(STARTER_APPS.filter((a) => a.protected).map((a) => a.id));
 
 function loadState(): PersistedState {
   if (typeof window === 'undefined') return DEFAULT_STATE;
@@ -43,8 +55,17 @@ function loadState(): PersistedState {
       typeof parsed.activeTimer.secondsAtStart === 'number'
         ? parsed.activeTimer
         : null;
+    const customApps = Array.isArray(parsed.customApps)
+      ? parsed.customApps.filter(
+          (a): a is CustomApp =>
+            Boolean(a) && typeof a.id === 'string' && typeof a.name === 'string' && a.name.trim().length > 0
+        )
+      : [];
+    const limitedAppIds = Array.isArray(parsed.limitedAppIds)
+      ? parsed.limitedAppIds.filter((id): id is string => typeof id === 'string' && !PROTECTED_IDS.has(id))
+      : DEFAULT_LIMITED_APP_IDS;
 
-    return { secondsLeft, levelId: validLevel, activeTimer };
+    return { secondsLeft, levelId: validLevel, activeTimer, limitedAppIds, customApps };
   } catch {
     return DEFAULT_STATE;
   }
@@ -84,7 +105,18 @@ export default function App() {
     [state.levelId]
   );
 
-  // Persist time, level, and active timer start timestamp on the phone
+  const limitedAppNames = useMemo(() => {
+    const map = new Map<string, string>();
+    STARTER_APPS.forEach((a) => {
+      if (!a.protected) map.set(a.id, a.name);
+    });
+    state.customApps.forEach((a) => map.set(a.id, a.name));
+    return state.limitedAppIds
+      .map((id) => map.get(id))
+      .filter((name): name is string => Boolean(name));
+  }, [state.limitedAppIds, state.customApps]);
+
+  // Persist time, level, active timer, and chosen apps on the phone
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -115,7 +147,6 @@ export default function App() {
   useEffect(() => {
     if (!showApp) return;
 
-    // Check immediately when opening the app (e.g., returning from another app after timer ran out)
     checkTimer();
 
     const onVisibility = () => {
@@ -168,6 +199,33 @@ export default function App() {
     setScreen('home');
   };
 
+  const handleToggleApp = (id: string, nextLimited: boolean) => {
+    if (PROTECTED_IDS.has(id)) return;
+    setState((prev) => {
+      const set = new Set(prev.limitedAppIds);
+      if (nextLimited) set.add(id);
+      else set.delete(id);
+      return { ...prev, limitedAppIds: Array.from(set) };
+    });
+  };
+
+  const handleAddCustomApp = (name: string) => {
+    const id = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    setState((prev) => ({
+      ...prev,
+      customApps: [{ id, name }, ...prev.customApps],
+      limitedAppIds: [id, ...prev.limitedAppIds],
+    }));
+  };
+
+  const handleRemoveCustomApp = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      customApps: prev.customApps.filter((a) => a.id !== id),
+      limitedAppIds: prev.limitedAppIds.filter((appId) => appId !== id),
+    }));
+  };
+
   const handleStartTimer = () => {
     setState((prev) => {
       const available = computeRemaining(prev);
@@ -216,6 +274,17 @@ export default function App() {
           onBack={() => setScreen('home')}
         />
       );
+    case 'apps':
+      return (
+        <ChooseAppsScreen
+          limitedAppIds={state.limitedAppIds}
+          customApps={state.customApps}
+          onToggle={handleToggleApp}
+          onAddCustom={handleAddCustomApp}
+          onRemoveCustom={handleRemoveCustomApp}
+          onBack={() => setScreen('home')}
+        />
+      );
     case 'pushups':
       return (
         <DoPushUpsScreen
@@ -230,6 +299,7 @@ export default function App() {
           savedSeconds={state.secondsLeft}
           activeTimer={state.activeTimer}
           timesUp={timesUp}
+          limitedAppNames={limitedAppNames}
           onStart={handleStartTimer}
           onStop={handleStopTimer}
           onDismissTimesUp={() => setTimesUp(false)}
@@ -243,6 +313,7 @@ export default function App() {
         <HomeScreen
           secondsLeft={displayedSeconds}
           level={currentLevel}
+          limitedAppCount={limitedAppNames.length}
           timerRunning={Boolean(state.activeTimer)}
           onChangeLevel={() => setScreen('levels')}
           onDoPushUps={() => setScreen('pushups')}
@@ -250,6 +321,7 @@ export default function App() {
             setTimesUp(false);
             setScreen('timer');
           }}
+          onChooseApps={() => setScreen('apps')}
         />
       );
   }
